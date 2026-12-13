@@ -1,0 +1,19 @@
+/* Paginado debajo de una tabla: botones a los costados y el texto en el medio */
+.paginador {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+
+.paginador .btn {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.paginador-texto {
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
