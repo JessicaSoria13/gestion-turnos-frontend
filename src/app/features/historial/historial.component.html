@@ -30,7 +30,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (t of turnos(); track t.id) {
+            @for (t of turnosDePagina(); track t.id) {
               <tr [class.elegido]="turnoAbierto()?.id === t.id || turnoEnRegistro()?.id === t.id">
                 <td>{{ formatearFecha(t.fecha) }}</td>
                 <td>{{ t.hora.slice(0, 5) }}</td>
@@ -61,6 +61,7 @@
           </tbody>
         </table>
       </div>
+        <app-paginador [pagina]="pagina()" [total]="turnos()!.length" (cambiar)="pagina.set($event)" />
     }
   }
 
