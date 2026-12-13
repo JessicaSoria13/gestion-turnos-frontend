@@ -2,14 +2,28 @@
   <p class="identificador">Administración</p>
   <h2>Historial clínico</h2>
 
+  <div class="fila-selector">
+  <div class="campo selector">
+    <label for="buscarPaciente">Buscar paciente</label>
+    <input
+      type="search"
+      id="buscarPaciente"
+      name="buscarPaciente"
+      placeholder="Nombre, apellido o DNI"
+      [ngModel]="busqueda()"
+      (ngModelChange)="busqueda.set($event)"
+    />
+  </div>
+
   <div class="campo selector">
     <label for="paciente">Paciente</label>
     <select id="paciente" name="paciente" [(ngModel)]="idPaciente" (ngModelChange)="cargarTurnos()">
       <option [ngValue]="null" disabled>Elegí un paciente</option>
-      @for (p of pacientes(); track p.id) {
+      @for (p of pacientesFiltrados(); track p.id) {
         <option [ngValue]="p.id">{{ p.nombreApellido }} (DNI {{ p.dni }})</option>
       }
     </select>
+  </div>
   </div>
 
   @if (idPaciente !== null) {

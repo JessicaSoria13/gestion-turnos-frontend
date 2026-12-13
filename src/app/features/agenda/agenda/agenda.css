@@ -1,7 +1,33 @@
 /* .tarjeta, .tabla, .formulario.fila, .campo, .btn, .acciones y .ayuda
    son globales (src/styles.css). Los avisos son toasts. Acá solo lo propio de la agenda. */
-.tarjeta {
-  max-width: 900px;
+/* La agenda usa más ancho que las otras pantallas (hasta 1360 px) para poner las dos tarjetas
+   una al lado de la otra. Los márgenes negativos la estiran por igual hacia los dos lados. */
+:host {
+  display: block;
+  margin: 0 calc((min(1360px, 100vw - 32px) - 100%) / -2);
+}
+
+/* Sin el margen global entre tarjetas seguidas: acá van lado a lado y alineadas arriba */
+.columnas .tarjeta {
+  margin: 0;
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* En pantallas angostas, una tarjeta debajo de la otra y con el ancho normal */
+@media (max-width: 1140px) {
+  :host {
+    margin: 0;
+  }
+
+  .columnas {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* El campo "Motivo" de los bloqueos es más ancho que los de fecha */
@@ -10,14 +36,9 @@
 }
 
 /* ---------- Agenda compacta ----------
-   Disponibilidad y bloqueos son dos tarjetas apiladas: con los espacios de las demás pantallas
-   no entraban sin scroll. Acá se achican solo los espacios de la agenda. */
+   Espacios un poco más chicos que en las demás pantallas, solo en la agenda. */
 .tarjeta {
   padding: 18px 28px;
-}
-
-.tarjeta + .tarjeta {
-  margin-top: 16px;
 }
 
 .tarjeta h2 {

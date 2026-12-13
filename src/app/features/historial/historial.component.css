@@ -6,7 +6,15 @@
 
 /* Desplegable de paciente */
 .selector {
+  flex: 1 1 260px;
   max-width: 420px;
+}
+
+/* Buscador y desplegable de pacientes, uno al lado del otro */
+.fila-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
   margin-bottom: 20px;
 }
 

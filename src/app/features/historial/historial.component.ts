@@ -10,6 +10,7 @@ import { mensajeDeError } from '../../core/utils/errores';
 import { llevarA } from '../../core/utils/scroll';
 import { fechaLocal, formatearFecha } from '../turnos/fechas';
 import { Paginador, filasDePagina, paginaDeIndice } from '../../shared/paginador/paginador';
+import { buscarPacientes } from '../../core/utils/busqueda';
 
 /**
  * Historial clínico (solo ADMINISTRADOR, /admin/historial).
@@ -38,6 +39,8 @@ export class HistorialComponent implements OnInit {
 
   pacientes = signal<Paciente[]>([]);
   idPaciente: number | null = null;
+  // Texto del buscador: achica el desplegable de pacientes
+  busqueda = signal<string>('');
 
   // null = todavía no se eligió paciente
   turnos = signal<Turno[] | null>(null);
@@ -89,6 +92,16 @@ export class HistorialComponent implements OnInit {
       },
       error: (err) => this.toast.error(mensajeDeError(err)),
     });
+  }
+
+  /**
+   * Pacientes del desplegable: los que coinciden con la búsqueda, y siempre el que está
+   * elegido (si no, el desplegable quedaría en blanco al buscar otro nombre).
+   */
+  pacientesFiltrados(): Paciente[] {
+    const filtrados = buscarPacientes(this.pacientes(), this.busqueda());
+    const elegido = this.pacientes().find((p) => p.id === this.idPaciente);
+    return elegido && !filtrados.includes(elegido) ? [elegido, ...filtrados] : filtrados;
   }
 
   /** Se llama cuando cambia el desplegable de paciente. */
