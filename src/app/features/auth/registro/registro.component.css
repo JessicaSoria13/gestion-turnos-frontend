@@ -7,12 +7,12 @@
   /* "container": los @container de abajo miran el ancho de la tarjeta, no el de la pantalla */
   container-type: inline-size;
   max-width: 720px;
-  gap: 20px;
-  padding: 30px 36px 28px;
+  gap: 16px;
+  padding: 26px 36px 24px;
 }
 
 .formulario {
-  gap: 18px;
+  gap: 14px;
 }
 
 /* "* Campos obligatorios" */
@@ -30,7 +30,7 @@
 .grilla-campos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px 16px;
+  gap: 10px 16px;
 }
 
 /* Un campo que ocupa las 2 columnas */

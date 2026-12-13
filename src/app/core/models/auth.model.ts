@@ -24,7 +24,7 @@ export interface RegistroRequest {
   dni: string;
   contrasena: string;
   nombreApellido: string;
-  email?: string;
+  email: string;
   celular?: string;
   fechaNacimiento: string;
 }
