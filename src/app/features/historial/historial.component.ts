@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
@@ -9,6 +9,7 @@ import { ConsultaMedica, DiagnosticoConTratamientos } from '../../core/models/hi
 import { mensajeDeError } from '../../core/utils/errores';
 import { llevarA } from '../../core/utils/scroll';
 import { fechaLocal, formatearFecha } from '../turnos/fechas';
+import { Paginador, filasDePagina, paginaDeIndice } from '../../shared/paginador/paginador';
 
 /**
  * Historial clínico (solo ADMINISTRADOR, /admin/historial).
@@ -24,7 +25,7 @@ import { fechaLocal, formatearFecha } from '../turnos/fechas';
 @Component({
   selector: 'app-historial',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, Paginador],
   templateUrl: './historial.component.html',
   styleUrl: './historial.component.css',
 })
@@ -40,6 +41,9 @@ export class HistorialComponent implements OnInit {
 
   // null = todavía no se eligió paciente
   turnos = signal<Turno[] | null>(null);
+  pagina = signal<number>(1);
+  // Solo los turnos de la página actual (los que se dibujan en la tabla)
+  readonly turnosDePagina = computed(() => filasDePagina(this.turnos() ?? [], this.pagina()));
 
   // Turno abierto y lo que se encontró de él
   turnoAbierto = signal<Turno | null>(null);
@@ -74,8 +78,12 @@ export class HistorialComponent implements OnInit {
           this.idPaciente = idPacienteInicial;
           this.turnos.set(null);
           this.refrescarTurnos((turnos) => {
-            const turno = turnos.find((t) => t.id === idTurnoInicial);
-            if (turno) this.abrirTurno(turno);
+            const indice = turnos.findIndex((t) => t.id === idTurnoInicial);
+            if (indice !== -1) {
+              // Se va a la página donde está ese turno para que se vea marcado en la tabla
+              this.pagina.set(paginaDeIndice(indice));
+              this.abrirTurno(turnos[indice]);
+            }
           });
         }
       },
@@ -88,6 +96,7 @@ export class HistorialComponent implements OnInit {
     this.cerrarConsulta();
     this.turnoEnRegistro.set(null);
     this.turnos.set(null);
+    this.pagina.set(1);
     this.refrescarTurnos();
   }
 
