@@ -8,3 +8,42 @@
 .formulario.fila .campo.motivo {
   flex: 2 1 240px;
 }
+
+/* ---------- Agenda compacta ----------
+   Disponibilidad y bloqueos son dos tarjetas apiladas: con los espacios de las demás pantallas
+   no entraban sin scroll. Acá se achican solo los espacios de la agenda. */
+.tarjeta {
+  padding: 18px 28px;
+}
+
+.tarjeta + .tarjeta {
+  margin-top: 16px;
+}
+
+.tarjeta h2 {
+  margin-bottom: 10px;
+  font-size: 24px;
+}
+
+.tarjeta h3 {
+  margin: 12px 0 6px;
+}
+
+.ayuda {
+  margin-bottom: 10px;
+}
+
+.campo {
+  gap: 4px;
+}
+
+.campo input,
+.campo select {
+  height: 42px;
+}
+
+/* El campo de fecha es otro componente (shared/campo-fecha): ::ng-deep deja que este estilo
+   llegue a su input para que quede de la misma altura que "Motivo". */
+.campo app-campo-fecha ::ng-deep input {
+  height: 42px;
+}

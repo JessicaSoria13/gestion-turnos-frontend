@@ -49,16 +49,15 @@ export class RegistroComponent {
       return;
     }
 
-    // email y celular son opcionales: si quedaron vacíos no se mandan
+    // El email es obligatorio: sin él no se puede recuperar la contraseña ni avisar
+    // de una cancelación. El celular es opcional: si quedó vacío no se manda.
     const datos: RegistroRequest = {
       dni: this.dni.trim(),
       contrasena: this.contrasena,
       nombreApellido: this.nombreApellido.trim(),
+      email: this.email.trim(),
       fechaNacimiento: this.fechaNacimiento,
     };
-    if (this.email.trim()) {
-      datos.email = this.email.trim();
-    }
     if (this.celular.trim()) {
       datos.celular = this.celular.trim();
     }

@@ -70,7 +70,7 @@
           </div>
 
           <div class="campo">
-            <label for="email">Email</label>
+            <label for="email">Email<span class="obligatorio">*</span></label>
             <div class="control">
               <span class="icono icono-mail" aria-hidden="true"></span>
               <input
@@ -78,13 +78,14 @@
                 id="email"
                 name="email"
                 [(ngModel)]="email"
+                required
                 email
                 maxlength="100"
                 autocomplete="email"
                 placeholder="nombre@correo.com"
               />
             </div>
-            <p class="ayuda-campo">Opcional. Sirve para recuperar la contraseña.</p>
+            <p class="ayuda-campo">Para avisos de turnos y recuperar la contraseña.</p>
           </div>
 
           <div class="campo ancho-completo">

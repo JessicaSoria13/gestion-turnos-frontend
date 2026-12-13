@@ -143,6 +143,13 @@
   background: var(--fondo);
 }
 
+/* El registro tiene más campos: menos aire arriba y abajo para que entre sin scroll */
+:host(.variante-registro) .zona-formulario {
+  gap: 20px;
+  padding-top: 28px;
+  padding-bottom: 20px;
+}
+
 .conexion-segura {
   display: flex;
   align-items: center;
