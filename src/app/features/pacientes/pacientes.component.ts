@@ -6,6 +6,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { mensajeDeError } from '../../core/utils/errores';
 import { llevarA } from '../../core/utils/scroll';
 import { formatearFecha } from '../turnos/fechas';
+import { Paginador, filasDePagina } from '../../shared/paginador/paginador';
 
 /**
  * Pacientes y coberturas (solo ADMINISTRADOR, /admin/pacientes).
@@ -16,7 +17,7 @@ import { formatearFecha } from '../turnos/fechas';
 @Component({
   selector: 'app-pacientes',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, Paginador],
   templateUrl: './pacientes.component.html',
   styleUrl: './pacientes.component.css',
 })
@@ -27,6 +28,9 @@ export class PacientesComponent implements OnInit {
   readonly formatearFecha = formatearFecha;
 
   pacientes = signal<Paciente[]>([]);
+  pagina = signal<number>(1);
+  // Solo los pacientes de la página actual (los que se dibujan en la tabla)
+  readonly pacientesDePagina = computed(() => filasDePagina(this.pacientes(), this.pagina()));
   financiadores = signal<Financiador[]>([]);
   seleccionado = signal<Paciente | null>(null);
   coberturas = signal<Cobertura[]>([]);
