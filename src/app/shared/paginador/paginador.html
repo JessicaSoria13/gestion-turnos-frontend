@@ -1,0 +1,23 @@
+@if (totalPaginas() > 1) {
+  <nav class="paginador" aria-label="Paginado">
+    <button
+      type="button"
+      class="btn btn-secundario"
+      [disabled]="pagina() === 1"
+      (click)="irA(pagina() - 1)"
+    >
+      Anterior
+    </button>
+    <span class="paginador-texto">
+      Página {{ pagina() }} de {{ totalPaginas() }} · {{ total() }} resultados
+    </span>
+    <button
+      type="button"
+      class="btn btn-secundario"
+      [disabled]="pagina() === totalPaginas()"
+      (click)="irA(pagina() + 1)"
+    >
+      Siguiente
+    </button>
+  </nav>
+}
