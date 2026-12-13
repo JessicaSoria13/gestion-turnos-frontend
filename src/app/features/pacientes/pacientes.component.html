@@ -17,7 +17,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (p of pacientes(); track p.id) {
+        @for (p of pacientesDePagina(); track p.id) {
           <tr [class.elegido]="seleccionado()?.id === p.id">
             <td>{{ p.nombreApellido }}</td>
             <td>{{ p.dni }}</td>
@@ -33,6 +33,7 @@
       </tbody>
     </table>
     </div>
+      <app-paginador [pagina]="pagina()" [total]="pacientes().length" (cambiar)="pagina.set($event)" />
   }
 
   @if (seleccionado(); as paciente) {
