@@ -7,6 +7,7 @@ import { mensajeDeError } from '../../core/utils/errores';
 import { llevarA } from '../../core/utils/scroll';
 import { formatearFecha } from '../turnos/fechas';
 import { Paginador, filasDePagina } from '../../shared/paginador/paginador';
+import { buscarPacientes } from '../../core/utils/busqueda';
 
 /**
  * Pacientes y coberturas (solo ADMINISTRADOR, /admin/pacientes).
@@ -29,8 +30,12 @@ export class PacientesComponent implements OnInit {
 
   pacientes = signal<Paciente[]>([]);
   pagina = signal<number>(1);
+  // Texto del buscador: filtra por nombre y apellido o DNI
+  busqueda = signal<string>('');
+  // Los pacientes que coinciden con la búsqueda (todos si está vacía)
+  readonly pacientesFiltrados = computed(() => buscarPacientes(this.pacientes(), this.busqueda()));
   // Solo los pacientes de la página actual (los que se dibujan en la tabla)
-  readonly pacientesDePagina = computed(() => filasDePagina(this.pacientes(), this.pagina()));
+  readonly pacientesDePagina = computed(() => filasDePagina(this.pacientesFiltrados(), this.pagina()));
   financiadores = signal<Financiador[]>([]);
   seleccionado = signal<Paciente | null>(null);
   coberturas = signal<Cobertura[]>([]);
@@ -61,6 +66,12 @@ export class PacientesComponent implements OnInit {
       next: (lista) => this.financiadores.set(lista.filter((f) => f.activo)),
       error: (err) => this.toast.error(mensajeDeError(err)),
     });
+  }
+
+  /** Al escribir en el buscador se vuelve a la página 1 del resultado. */
+  buscar(texto: string): void {
+    this.busqueda.set(texto);
+    this.pagina.set(1);
   }
 
   elegir(paciente: Paciente): void {

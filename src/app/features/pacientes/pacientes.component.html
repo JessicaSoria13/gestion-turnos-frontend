@@ -1,10 +1,28 @@
 <section class="tarjeta">
   <p class="identificador">Administración</p>
-  <h2>Pacientes</h2>
+  <div class="encabezado">
+    <h2>Pacientes</h2>
+    @if (pacientes().length > 0) {
+      <div class="campo buscador">
+        <input
+          type="search"
+          id="buscarPaciente"
+          name="buscarPaciente"
+          aria-label="Buscar paciente por nombre, apellido o DNI"
+          placeholder="Buscar por nombre o DNI"
+          [ngModel]="busqueda()"
+          (ngModelChange)="buscar($event)"
+        />
+      </div>
+    }
+  </div>
 
   @if (pacientes().length === 0) {
     <p>No hay pacientes cargados.</p>
   } @else {
+    @if (pacientesFiltrados().length === 0) {
+      <p>No hay pacientes que coincidan con la búsqueda.</p>
+    } @else {
     <div class="tabla-contenedor">
     <table class="tabla">
       <thead>
@@ -33,7 +51,8 @@
       </tbody>
     </table>
     </div>
-      <app-paginador [pagina]="pagina()" [total]="pacientes().length" (cambiar)="pagina.set($event)" />
+      <app-paginador [pagina]="pagina()" [total]="pacientesFiltrados().length" (cambiar)="pagina.set($event)" />
+    }
   }
 
   @if (seleccionado(); as paciente) {
