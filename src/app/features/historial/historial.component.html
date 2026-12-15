@@ -1,30 +1,24 @@
 <section class="tarjeta">
-  <p class="identificador">Administración</p>
-  <h2>Historial clínico</h2>
+  <a class="volver" routerLink="/admin/historial">← Volver a la lista de pacientes</a>
+  <p class="identificador">Historial clínico</p>
 
-  <div class="fila-selector">
-  <div class="campo selector">
-    <label for="buscarPaciente">Buscar paciente</label>
-    <input
-      type="search"
-      id="buscarPaciente"
-      name="buscarPaciente"
-      placeholder="Nombre, apellido o DNI"
-      [ngModel]="busqueda()"
-      (ngModelChange)="busqueda.set($event)"
-    />
-  </div>
+  @if (paciente() === null) {
+    <p>Cargando...</p>
+  } @else if (paciente() === 'no-existe') {
+    <h2>Paciente no encontrado</h2>
+    <p>Este paciente no existe o fue dado de baja.</p>
+  }
 
-  <div class="campo selector">
-    <label for="paciente">Paciente</label>
-    <select id="paciente" name="paciente" [(ngModel)]="idPaciente" (ngModelChange)="cargarTurnos()">
-      <option [ngValue]="null" disabled>Elegí un paciente</option>
-      @for (p of pacientesFiltrados(); track p.id) {
-        <option [ngValue]="p.id">{{ p.nombreApellido }} (DNI {{ p.dni }})</option>
-      }
-    </select>
-  </div>
-  </div>
+  @if (datos(); as p) {
+    <h2>{{ p.nombreApellido }}</h2>
+    <dl class="datos-paciente">
+      <div><dt>DNI</dt><dd>{{ p.dni }}</dd></div>
+      <div><dt>Nacimiento</dt><dd>{{ formatearFecha(p.fechaNacimiento) }}</dd></div>
+      <div><dt>Email</dt><dd>{{ p.email || '-' }}</dd></div>
+      <div><dt>Celular</dt><dd>{{ p.celular || '-' }}</dd></div>
+      <div><dt>Domicilio</dt><dd>{{ p.domicilio || '-' }}</dd></div>
+    </dl>
+  }
 
   @if (idPaciente !== null) {
     @if (turnos() === null) {

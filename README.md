@@ -52,7 +52,7 @@ src/app/
 │   ├── turnos-del-dia/        # Administrador: turnos de una fecha (hoy por defecto), atender y cancelar
 │   ├── agenda/                # Administrador: disponibilidad semanal y bloqueos
 │   ├── pacientes/             # Administrador: pacientes y sus coberturas
-│   ├── historial/             # Administrador: turnos, consultas, diagnósticos y tratamientos
+│   ├── historial/             # Administrador: lista de pacientes (/admin/historial) e historial de cada uno (/admin/historial/:id)
 │   └── turnos/                # Paciente: reservar turno y mis turnos (+ fechas.ts)
 ├── shared/                    # Componentes reutilizables
 │   ├── campo-fecha/           # Campo de fecha dd/mm/aaaa con calendario

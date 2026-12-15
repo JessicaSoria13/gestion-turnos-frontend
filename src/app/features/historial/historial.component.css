@@ -4,18 +4,40 @@
   max-width: 900px;
 }
 
-/* Desplegable de paciente */
-.selector {
-  flex: 1 1 260px;
-  max-width: 420px;
+/* Link para volver a la lista de pacientes del historial */
+.volver {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--azul);
+  text-decoration: none;
 }
 
-/* Buscador y desplegable de pacientes, uno al lado del otro */
-.fila-selector {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 20px;
+.volver:hover {
+  text-decoration: underline;
+}
+
+/* Datos del paciente, en una grilla compacta debajo del nombre */
+.datos-paciente {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px 24px;
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-campo);
+  background: var(--campo-fondo);
+}
+
+.datos-paciente dt {
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+.datos-paciente dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 /* Recuadro con la consulta del turno elegido */

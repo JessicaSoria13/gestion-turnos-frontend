@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 import { HistorialService } from '../../core/services/historial.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -10,23 +10,23 @@ import { mensajeDeError } from '../../core/utils/errores';
 import { llevarA } from '../../core/utils/scroll';
 import { fechaLocal, formatearFecha } from '../turnos/fechas';
 import { Paginador, filasDePagina, paginaDeIndice } from '../../shared/paginador/paginador';
-import { buscarPacientes } from '../../core/utils/busqueda';
 
 /**
- * Historial clínico (solo ADMINISTRADOR, /admin/historial).
- * 1. Se elige un paciente y se listan sus turnos (GET /pacientes/{id}/turnos).
+ * Historial clínico de un paciente (solo ADMINISTRADOR, /admin/historial/{id}).
+ * Se llega desde "Ver historial" en la lista de Historial clínico. Arriba muestra sus datos.
+ * 1. Se listan sus turnos (GET /pacientes/{id}/turnos).
  * 2. En un turno CONFIRMADO cuya fecha ya llegó, "Registrar atención" crea la consulta
  *    y el turno pasa a ATENDIDO. Un turno futuro no se puede atender todavía
  *    (el backend también lo rechaza con 409).
  * 3. En un turno ATENDIDO, "Ver consulta" muestra la consulta, sus diagnósticos
  *    y los tratamientos de cada diagnóstico, y permite agregar diagnósticos y tratamientos.
- * Desde "Turnos del día" se llega con ?paciente=…&turno=…: se elige ese paciente y se abre el turno.
+ * Desde "Turnos del día" se llega con ?turno=…: se abre ese turno.
  * Los resultados de cada acción se avisan con toasts y la pantalla baja sola al panel que se abre.
  */
 @Component({
   selector: 'app-historial',
   standalone: true,
-  imports: [FormsModule, Paginador],
+  imports: [FormsModule, Paginador, RouterLink],
   templateUrl: './historial.component.html',
   styleUrl: './historial.component.css',
 })
@@ -37,10 +37,9 @@ export class HistorialComponent implements OnInit {
 
   readonly formatearFecha = formatearFecha;
 
-  pacientes = signal<Paciente[]>([]);
   idPaciente: number | null = null;
-  // Texto del buscador: achica el desplegable de pacientes
-  busqueda = signal<string>('');
+  // Datos del paciente (null mientras carga; 'no-existe' si el id no es de un paciente activo)
+  paciente = signal<Paciente | null | 'no-existe'>(null);
 
   // null = todavía no se eligió paciente
   turnos = signal<Turno[] | null>(null);
@@ -67,18 +66,16 @@ export class HistorialComponent implements OnInit {
   guardando = signal<boolean>(false);
 
   ngOnInit(): void {
-    // Si se llegó desde "Turnos del día", viene el paciente y el turno a abrir
-    const parametros = this.route.snapshot.queryParamMap;
-    const idPacienteInicial = Number(parametros.get('paciente')) || null;
-    const idTurnoInicial = Number(parametros.get('turno')) || null;
+    // El paciente viene en la URL; si se llegó desde "Turnos del día", también el turno a abrir
+    const idPacienteRuta = Number(this.route.snapshot.paramMap.get('id')) || null;
+    const idTurnoInicial = Number(this.route.snapshot.queryParamMap.get('turno')) || null;
 
     this.historialService.listarPacientes().subscribe({
       next: (lista) => {
-        this.pacientes.set(
-          [...lista].sort((a, b) => a.nombreApellido.localeCompare(b.nombreApellido)),
-        );
-        if (idPacienteInicial !== null && lista.some((p) => p.id === idPacienteInicial)) {
-          this.idPaciente = idPacienteInicial;
+        const encontrado = lista.find((p) => p.id === idPacienteRuta);
+        this.paciente.set(encontrado ?? 'no-existe');
+        if (encontrado) {
+          this.idPaciente = encontrado.id;
           this.turnos.set(null);
           this.refrescarTurnos((turnos) => {
             const indice = turnos.findIndex((t) => t.id === idTurnoInicial);
@@ -94,23 +91,10 @@ export class HistorialComponent implements OnInit {
     });
   }
 
-  /**
-   * Pacientes del desplegable: los que coinciden con la búsqueda, y siempre el que está
-   * elegido (si no, el desplegable quedaría en blanco al buscar otro nombre).
-   */
-  pacientesFiltrados(): Paciente[] {
-    const filtrados = buscarPacientes(this.pacientes(), this.busqueda());
-    const elegido = this.pacientes().find((p) => p.id === this.idPaciente);
-    return elegido && !filtrados.includes(elegido) ? [elegido, ...filtrados] : filtrados;
-  }
-
-  /** Se llama cuando cambia el desplegable de paciente. */
-  cargarTurnos(): void {
-    this.cerrarConsulta();
-    this.turnoEnRegistro.set(null);
-    this.turnos.set(null);
-    this.pagina.set(1);
-    this.refrescarTurnos();
+  /** El paciente de la pantalla, o null mientras carga o si no existe. */
+  datos(): Paciente | null {
+    const p = this.paciente();
+    return p === null || p === 'no-existe' ? null : p;
   }
 
   /** Vuelve a pedir los turnos del paciente sin cerrar lo que está abierto. */

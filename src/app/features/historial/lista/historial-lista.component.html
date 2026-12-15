@@ -1,0 +1,57 @@
+<section class="tarjeta">
+  <p class="identificador">Administración</p>
+  <div class="encabezado">
+    <h2>Historial clínico</h2>
+    @if (pacientes().length > 0) {
+      <div class="campo buscador">
+        <input
+          type="search"
+          id="buscarPacienteHistorial"
+          name="buscarPacienteHistorial"
+          aria-label="Buscar paciente por nombre, apellido o DNI"
+          placeholder="Buscar por nombre o DNI"
+          [ngModel]="busqueda()"
+          (ngModelChange)="buscar($event)"
+        />
+      </div>
+    }
+  </div>
+
+  @if (cargando()) {
+    <p>Cargando...</p>
+  } @else if (pacientes().length === 0) {
+    <p>No hay pacientes cargados.</p>
+  } @else if (pacientesFiltrados().length === 0) {
+    <p>No hay pacientes que coincidan con la búsqueda.</p>
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Nombre y apellido</th>
+            <th>DNI</th>
+            <th>Nacimiento</th>
+            <th>Contacto</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of pacientesDePagina(); track p.id) {
+            <tr>
+              <td>{{ p.nombreApellido }}</td>
+              <td>{{ p.dni }}</td>
+              <td>{{ formatearFecha(p.fechaNacimiento) }}</td>
+              <td>{{ p.email ?? p.celular ?? '-' }}</td>
+              <td class="acciones">
+                <a class="btn btn-secundario" [routerLink]="['/admin/historial', p.id]">
+                  Ver historial
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-paginador [pagina]="pagina()" [total]="pacientesFiltrados().length" (cambiar)="pagina.set($event)" />
+  }
+</section>
