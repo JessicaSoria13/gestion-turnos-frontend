@@ -117,8 +117,8 @@ export class TurnosDelDiaComponent implements OnInit {
 
   /** Abre el historial clínico del paciente con este turno listo para atender o para ver. */
   irAlHistorial(turno: Turno): void {
-    this.router.navigate(['/admin/historial'], {
-      queryParams: { paciente: turno.idPaciente, turno: turno.id },
+    this.router.navigate(['/admin/historial', turno.idPaciente], {
+      queryParams: { turno: turno.id },
     });
   }
 

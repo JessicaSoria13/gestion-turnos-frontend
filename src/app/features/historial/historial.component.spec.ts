@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { HistorialComponent } from './historial.component';
 import { HistorialService } from '../../core/services/historial.service';
@@ -74,5 +74,52 @@ describe('HistorialComponent: registrar atención', () => {
     const avisos = TestBed.inject(ToastService).toasts();
     expect(avisos.at(-1)?.tipo).toBe('error');
     expect(avisos.at(-1)?.texto).toContain('antes de la fecha del turno');
+  });
+});
+
+describe('HistorialComponent: historial de un paciente', () => {
+  const ana = {
+    id: 7, idUsuario: 70, nombreApellido: 'Ana López', dni: '30111222',
+    fechaNacimiento: '1990-05-10', email: 'ana@mail.com', celular: null,
+    domicilio: null, activo: true,
+  };
+
+  async function crear(idRuta: string, turnosDePaciente = vi.fn(() => of([]))) {
+    await TestBed.configureTestingModule({
+      imports: [HistorialComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: {
+          paramMap: convertToParamMap({ id: idRuta }),
+          queryParamMap: convertToParamMap({}),
+        } } },
+        { provide: HistorialService, useValue: { listarPacientes: () => of([ana]), turnosDePaciente } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(HistorialComponent);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('toma el paciente de la URL, muestra sus datos y pide sus turnos', async () => {
+    const turnosDePaciente = vi.fn(() => of([]));
+    const fixture = await crear('7', turnosDePaciente);
+    const texto = fixture.nativeElement.textContent as string;
+    expect(texto).toContain('Ana López');
+    expect(texto).toContain('30111222');
+    expect(texto).toContain('ana@mail.com');
+    expect(turnosDePaciente).toHaveBeenCalledWith(7);
+  });
+
+  it('avisa si el paciente no existe y no pide turnos', async () => {
+    const turnosDePaciente = vi.fn(() => of([]));
+    const fixture = await crear('999', turnosDePaciente);
+    expect(fixture.nativeElement.textContent).toContain('Paciente no encontrado');
+    expect(turnosDePaciente).not.toHaveBeenCalled();
+  });
+
+  it('ya no tiene desplegable de pacientes', async () => {
+    const fixture = await crear('7');
+    expect(fixture.nativeElement.querySelector('select#paciente')).toBeNull();
   });
 });

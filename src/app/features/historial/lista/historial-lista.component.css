@@ -1,0 +1,23 @@
+/* .tarjeta, .tabla, .campo y .btn son globales (src/styles.css).
+   Misma disposición que la pantalla Pacientes. */
+.tarjeta {
+  max-width: 900px;
+}
+
+/* Título a la izquierda y buscador a la derecha, en la misma fila */
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 14px;
+}
+
+.encabezado h2 {
+  margin: 0;
+}
+
+.buscador {
+  flex: 0 1 340px;
+}

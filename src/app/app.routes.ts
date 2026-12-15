@@ -8,6 +8,7 @@ import { ReservarTurnoComponent } from './features/turnos/reservar-turno/reserva
 import { MisTurnosComponent } from './features/turnos/mis-turnos/mis-turnos.component';
 import { PacientesComponent } from './features/pacientes/pacientes.component';
 import { HistorialComponent } from './features/historial/historial.component';
+import { HistorialListaComponent } from './features/historial/lista/historial-lista.component';
 import { TurnosDelDiaComponent } from './features/turnos-del-dia/turnos-del-dia.component';
 
 /**
@@ -41,7 +42,8 @@ export const routes: Routes = [
       { path: 'turnos', component: TurnosDelDiaComponent },
       { path: 'agenda', component: Agenda },
       { path: 'pacientes', component: PacientesComponent },
-      { path: 'historial', component: HistorialComponent },
+      { path: 'historial', component: HistorialListaComponent },
+      { path: 'historial/:id', component: HistorialComponent },
     ],
   },
 

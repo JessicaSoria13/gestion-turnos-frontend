@@ -89,7 +89,10 @@ describe('TurnosDelDiaComponent', () => {
   it('con motivo cancela y avisa con un toast', () => {
     component.motivoCancelacion = 'La médica tuvo una urgencia';
     component.confirmarCancelacion(turnos[0]);
-    expect(cancelar).toHaveBeenCalledWith(1, { motivoCancelacion: 'La médica tuvo una urgencia' });
+    expect(cancelar).toHaveBeenCalledWith(1, {
+      motivoCancelacion: 'La médica tuvo una urgencia',
+      liberarHorario: false,
+    });
     expect(TestBed.inject(ToastService).toasts().at(-1)?.texto).toContain('Juan Pérez');
   });
 });
