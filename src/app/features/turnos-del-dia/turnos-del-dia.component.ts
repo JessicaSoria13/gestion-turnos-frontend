@@ -17,7 +17,8 @@ import { fechaLocal, formatearFecha } from '../turnos/fechas';
  * - "Registrar atención" (turno CONFIRMADO de hoy o anterior) y "Ver consulta" (ATENDIDO) llevan al
  *   historial clínico de ese paciente con el turno abierto.
  * - "Cancelar" (turno CONFIRMADO de hoy en adelante): el médico cancela con motivo obligatorio
- *   (PUT /turnos/{id}/cancelar) y el horario vuelve a quedar libre.
+ *   (PUT /turnos/{id}/cancelar). Por defecto el horario queda tomado, porque el médico no puede
+ *   atender a esa hora; si se marca "Volver a ofrecer este horario", se libera para otro paciente.
  * El backend devuelve todos los turnos (GET /turnos); el filtro por fecha se hace acá.
  */
 @Component({
@@ -46,6 +47,8 @@ export class TurnosDelDiaComponent implements OnInit {
   // Turno que se está por cancelar (muestra el cuadro del motivo) y el motivo escrito
   idCancelando = signal<number | null>(null);
   motivoCancelacion = '';
+  // Si se marca, el horario se vuelve a ofrecer (por ejemplo, el paciente avisó que no viene)
+  liberarHorario = false;
   cancelando = signal<boolean>(false);
 
   /** Los turnos de la fecha elegida, ordenados por hora. */
@@ -121,6 +124,7 @@ export class TurnosDelDiaComponent implements OnInit {
 
   pedirCancelacion(turno: Turno): void {
     this.motivoCancelacion = '';
+    this.liberarHorario = false;
     this.idCancelando.set(turno.id);
     llevarA(`cancelar-${turno.id}`);
   }
@@ -136,13 +140,16 @@ export class TurnosDelDiaComponent implements OnInit {
       return;
     }
     this.cancelando.set(true);
-    this.turnoService.cancelar(turno.id, { motivoCancelacion: motivo }).subscribe({
+    const liberar = this.liberarHorario;
+    this.turnoService.cancelar(turno.id, { motivoCancelacion: motivo, liberarHorario: liberar }).subscribe({
       next: () => {
         this.cancelando.set(false);
         this.idCancelando.set(null);
         this.toast.exito(
           `Turno de ${this.nombrePaciente(turno)} a las ${turno.hora.slice(0, 5)} cancelado. ` +
-            'El horario vuelve a estar disponible.',
+            (liberar
+              ? 'El horario vuelve a estar disponible.'
+              : 'El horario queda tomado y no se ofrece a otros pacientes.'),
         );
         this.cargar();
       },

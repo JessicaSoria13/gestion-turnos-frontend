@@ -35,6 +35,11 @@ export interface TurnoRequest {
 /** TurnoCancelacionRequestDTO: el backend decide por el rol del token si cancela el paciente o el médico. */
 export interface TurnoCancelacionRequest {
   motivoCancelacion: string | null;
+  /**
+   * Solo cuenta cuando cancela el ADMINISTRADOR: true vuelve a ofrecer el horario a otros pacientes.
+   * Si no se manda, el horario queda tomado (el médico no puede atender a esa hora).
+   */
+  liberarHorario?: boolean;
 }
 
 /** PacienteResponseDTO */

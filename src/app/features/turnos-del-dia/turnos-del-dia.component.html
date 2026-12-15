@@ -106,6 +106,10 @@
                       placeholder="Ej.: la médica tuvo una urgencia"
                     ></textarea>
                   </div>
+                  <label class="opcion-liberar">
+                    <input type="checkbox" name="liberarHorario" [(ngModel)]="liberarHorario" />
+                    Volver a ofrecer este horario a otros pacientes (por ejemplo, si el paciente avisó que no viene)
+                  </label>
                   <div class="acciones">
                     <button
                       type="button"
